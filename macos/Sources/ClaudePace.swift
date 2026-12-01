@@ -958,7 +958,7 @@ final class CardController {
         if model.locked { lockDidChange(showHint: false) }
         updateClickThrough()
         // Safety net in case the CLI hangs; real timing starts once data arrives.
-        scheduleDismiss(after: demoPercent == nil ? 50 : 10)
+        scheduleDismiss(after: model.loading ? 50 : 10)
     }
 
     /// Re-reads usage, e.g. when Claude is opened again while the card is still up.

@@ -1,0 +1,152 @@
+<Window x:Class="ClaudePace.CardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ClaudePace"
+        Title="Claude Pace"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        SizeToContent="WidthAndHeight" WindowStartupLocation="Manual"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12"
+        UseLayoutRounding="True" Foreground="{DynamicResource Primary}">
+
+  <Window.Resources>
+    <Style x:Key="IconButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Width" Value="24"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Chip}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <!-- The margin leaves room for the shadow; the whole card scales with Zoom. -->
+  <Grid x:Name="Root" Margin="14">
+    <Grid.LayoutTransform>
+      <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/>
+    </Grid.LayoutTransform>
+    <Grid.RenderTransform>
+      <TranslateTransform x:Name="Slide"/>
+    </Grid.RenderTransform>
+
+    <!-- Shadow on its own layer so the text stays sharp. -->
+    <Border CornerRadius="10" Background="{DynamicResource CardBg}">
+      <Border.Effect>
+        <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.3"/>
+      </Border.Effect>
+    </Border>
+
+    <Border x:Name="Card" Width="340" CornerRadius="10" Background="{DynamicResource CardBg}"
+            BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="16,13,12,14">
+      <StackPanel>
+
+        <!-- Header -->
+        <Grid Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Path x:Name="SparkIcon" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                RenderTransformOrigin="0.5,0.5">
+            <Path.RenderTransform>
+              <TransformGroup>
+                <ScaleTransform x:Name="SparkPopScale" ScaleX="1" ScaleY="1"/>
+                <RotateTransform x:Name="SparkPopTurn"/>
+                <RotateTransform x:Name="SparkSpin"/>
+              </TransformGroup>
+            </Path.RenderTransform>
+          </Path>
+          <TextBlock Grid.Column="1" Text="Claude usage" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Border Grid.Column="2" x:Name="DayChip" Background="{DynamicResource Chip}" CornerRadius="9"
+                  Padding="8,2,8,3" Margin="8,0,4,0" VerticalAlignment="Center" Visibility="Hidden">
+            <TextBlock x:Name="DayText" FontSize="11" Foreground="{DynamicResource Secondary}"/>
+          </Border>
+          <Button Grid.Column="3" x:Name="LockButton" Style="{StaticResource IconButton}" Content="&#xE785;"
+                  ToolTip="Lock: keep the card on screen and let clicks pass through"/>
+          <Button Grid.Column="4" x:Name="CloseButton" Style="{StaticResource IconButton}" Content="&#xE8BB;"
+                  FontSize="9" ToolTip="Close" Visibility="Hidden"/>
+        </Grid>
+
+        <!-- Shown before any numbers exist: checking, or why it failed -->
+        <StackPanel x:Name="MessagePanel" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,4,2">
+          <Ellipse x:Name="MessageDot" Width="8" Height="8" Margin="1,5,8,0" VerticalAlignment="Top"/>
+          <StackPanel>
+            <TextBlock x:Name="MessageText" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="280"/>
+            <TextBlock x:Name="MessageHint" FontSize="11" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"
+                       MaxWidth="280" Margin="0,2,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="UsagePanel" Margin="0,0,4,0">
+          <!-- Weekly -->
+          <Grid>
+            <StackPanel HorizontalAlignment="Left">
+              <TextBlock x:Name="UsedText" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="34"
+                         FontWeight="SemiBold" Text="–" Margin="0,-4,0,0"/>
+              <TextBlock x:Name="UsedCaption" FontSize="11" Foreground="{DynamicResource Secondary}" Text="used this week"/>
+            </StackPanel>
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+              <TextBlock x:Name="TargetText" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="22"
+                         FontWeight="SemiBold" Foreground="{DynamicResource Secondary}" HorizontalAlignment="Right"/>
+              <TextBlock FontSize="11" Foreground="{DynamicResource Secondary}" Text="target by now" HorizontalAlignment="Right"/>
+            </StackPanel>
+          </Grid>
+          <local:PaceBar x:Name="WeekBar" BarHeight="8" Margin="0,10,0,9"/>
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="VerdictDot" Width="8" Height="8" Margin="1,1,8,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="VerdictText" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="290"/>
+          </StackPanel>
+
+          <!-- 5-hour limit -->
+          <StackPanel x:Name="SessionPanel" Margin="0,13,0,0">
+            <Grid>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE823;"
+                           Foreground="{DynamicResource Secondary}" Margin="0,1,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="5-hour limit" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SessionResetText" Foreground="{DynamicResource Secondary}" Margin="6,0,0,0"
+                           VerticalAlignment="Center"/>
+              </StackPanel>
+              <TextBlock x:Name="SessionText" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="15"
+                         FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+            <local:PaceBar x:Name="SessionBar" BarHeight="6" Margin="0,5,0,0"/>
+          </StackPanel>
+
+          <TextBlock x:Name="FooterText" FontSize="11" Foreground="{DynamicResource Secondary}" Margin="0,11,0,0"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Orange outline while Alt makes a locked card clickable -->
+    <Border x:Name="AltRing" CornerRadius="10" BorderBrush="#D97757" BorderThickness="2"
+            IsHitTestVisible="False" Visibility="Collapsed"/>
+
+    <!-- Resize grip (bottom-right, on hover) -->
+    <Canvas x:Name="Grip" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Margin="0,0,3,3" Background="Transparent" Cursor="SizeNWSE" Visibility="Hidden" ToolTip="Drag to resize">
+      <Path Stroke="{DynamicResource Secondary}" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M 14,5 L 5,14 M 14,9 L 9,14 M 14,13 L 13,14"/>
+    </Canvas>
+  </Grid>
+</Window>

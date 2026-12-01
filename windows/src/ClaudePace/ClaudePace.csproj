@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>   <!-- tray icon -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>   <!-- lets the Mac build it -->
+    <AssemblyName>ClaudePace</AssemblyName>
+    <RootNamespace>ClaudePace</RootNamespace>
+    <StartupObject>ClaudePace.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>ClaudePace.ico</ApplicationIcon>
+    <Product>Claude Pace</Product>
+    <Version>1.0.0</Version>
+    <!-- DPI awareness lives in app.manifest, which is right for WPF; that advice is for Windows Forms apps. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF and Windows Forms share type names (Application, Color…); keep WPF's as the default. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ClaudePace.Core\ClaudePace.Core.csproj" />
+  </ItemGroup>
+
+</Project>

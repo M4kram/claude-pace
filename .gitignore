@@ -1,2 +1,7 @@
 build/
 .DS_Store
+
+# Windows build output
+windows/dist/
+bin/
+obj/
